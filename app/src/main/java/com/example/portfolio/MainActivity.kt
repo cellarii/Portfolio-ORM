@@ -55,27 +55,23 @@ class MainActivity : AppCompatActivity() {
             if (cbDiploma.isChecked) selectedTypes.add(WorkType.DIPLOMA)
             if (cbCertificate.isChecked) selectedTypes.add(WorkType.CERTIFICATE)
 
-            val filteredList = workList.filter { it.type in selectedTypes }
-
             resultList.clear()
-
-            if (selectedTypes.isEmpty()){
-                resultList.add("Тип работ не выбран")
-            } else {
-                if (filteredList.isEmpty()){
-                    resultList.add("Работ выбранного типа пока нет")
-                } else {
-                    for (work in filteredList){
-                        resultList.add("${work.title} (${work.type.displayName})")
-                    }
-                }
-            }
-
+            resultList.addAll(buildResult(workList, selectedTypes))
             adapter.notifyDataSetChanged()
 
         }
 
     }
+}
+
+fun buildResult(works: List<StudentWork>, selectedTypes: List<WorkType>): List<String>{
+    if (selectedTypes.isEmpty()) return listOf("Тип работ не выбран")
+
+    val filtered = works.filter { it.type in selectedTypes }
+
+    if (filtered.isEmpty()) return listOf("Работ данного типа пока нет")
+
+    return filtered.map { "${it.title} (${it.type.displayName})" }
 }
 
 data class StudentWork(val title: String, val type: WorkType)
