@@ -1,0 +1,25 @@
+# Скомпилированные файлы и кэш Gradle
+*.iml
+.gradle
+build/
+
+# Локальные настройки
+local.properties
+
+# Android Studio / IntelliJ IDEA
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+
+# Системные файлы
+.DS_Store
+
+# Нативные сборки
+/captures
+.externalNativeBuild
+.cxx
+
+.idea/

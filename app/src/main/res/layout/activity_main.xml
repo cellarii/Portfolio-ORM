@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingVertical="20dp"
+    android:background="@color/background">
+
+    <ImageView
+        android:id="@+id/logo"
+        android:layout_width="45dp"
+        android:layout_height="45dp"
+        android:src="@drawable/icon"
+        android:contentDescription="Логотип"/>
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Выберите тип работы"
+        android:textSize="24sp"
+        android:textColor="@color/background_text"
+        android:gravity="center"/>
+
+    <TextView
+        android:id="@+id/tvSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="15dp"
+        android:text="Отметьте нужные категории и нажмите «Показать»"
+        android:textSize="14sp"
+        android:textColor="@color/background_subtext"
+        android:gravity="center" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="8dp"
+        android:background="@color/list">
+
+        <CheckBox
+            android:id="@+id/cbStudentProject"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="8dp"
+            android:text="Студенческий проект"
+            android:textSize="16sp"
+            android:textColor="@color/background_text" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/white" />
+
+        <CheckBox
+            android:id="@+id/cbCoursework"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="8dp"
+            android:text="Курсовая"
+            android:textSize="16sp"
+            android:textColor="@color/background_text" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/white" />
+
+        <CheckBox
+            android:id="@+id/cbDiploma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="8dp"
+            android:text="Диплом"
+            android:textSize="16sp"
+            android:textColor="@color/background_text" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/white" />
+
+        <CheckBox
+            android:id="@+id/cbCertificate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="8dp"
+            android:text="Сертификат"
+            android:textSize="16sp"
+            android:textColor="@color/background_text" />
+
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnShow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="14dp"
+        android:paddingVertical="14dp"
+        android:text="Показать"
+        android:textSize="16sp"
+        android:textColor="@color/background_text"
+        android:backgroundTint="@color/button" />
+
+    <ListView
+        android:id="@+id/lvResult"
+        android:background="@color/list"
+        android:layout_width="match_parent"
+        android:paddingHorizontal="8dp"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@color/white"
+        android:dividerHeight="1dp" />
+
+</LinearLayout>
