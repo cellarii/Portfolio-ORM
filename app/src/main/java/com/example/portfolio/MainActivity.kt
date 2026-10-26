@@ -10,6 +10,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
+import android.content.Intent
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlin.collections.addAll
+import kotlin.text.clear
+
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,14 +45,17 @@ class MainActivity : AppCompatActivity() {
             StudentWork("КР по ООП, 4 семестр", WorkType.COURSEWORK),
             StudentWork("Разработка мобильного приложения", WorkType.PROJECT),
             StudentWork("Курс по Python", WorkType.CERTIFICATE),
-            StudentWork("Олимпиада по программированию", WorkType.CERTIFICATE),
+            StudentWork("Олимпиада по программированию", WorkType.CERTIFICATE)
         )
 
         val resultList = mutableListOf<String>()
+
         val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, resultList)
         lvResult.adapter = adapter
 
-        button.setOnClickListener {
+        val visibleIndex = mutableListOf<Int>()
+
+        fun reloadList(){
             val selectedTypes = mutableListOf<WorkType>()
 
             if (cbProject.isChecked) selectedTypes.add(WorkType.PROJECT)
@@ -56,11 +64,59 @@ class MainActivity : AppCompatActivity() {
             if (cbCertificate.isChecked) selectedTypes.add(WorkType.CERTIFICATE)
 
             resultList.clear()
+
+            visibleIndex.clear()
+            for ((i, work) in workList.withIndex()){
+                if (work.type in selectedTypes){
+                    visibleIndex.add(i)
+                }
+            }
+
             resultList.addAll(buildResult(workList, selectedTypes))
             adapter.notifyDataSetChanged()
-
         }
 
+        val editLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()){result ->
+            if (result.resultCode == RESULT_OK){
+                val data = result.data
+                if (data != null){
+                    val index = data.getIntExtra("index", -1)
+                    val isDelete = data.getBooleanExtra("delete", false)
+
+                    if (isDelete) {
+                        workList.removeAt(index)
+                    } else {
+                        val type = WorkType.values()[data.getIntExtra("type", 0)]
+                        val title = data.getStringExtra("title") ?: ""
+
+                        if (index == -1) {
+                            workList.add(StudentWork(title, type))
+                        } else {
+                            workList[index] = StudentWork(title, type)
+                        }
+                    }
+
+                    reloadList()
+                }
+            }
+        }
+
+        button.setOnClickListener {
+            reloadList()
+        }
+
+        lvResult.setOnItemClickListener{parent, view, position, id ->
+            if (visibleIndex.isNotEmpty()){
+                val index = visibleIndex[position]
+                val work = workList[index]
+
+                val intent = Intent(this, EditActivity::class.java)
+                intent.putExtra("index", index)
+                intent.putExtra("title", work.title)
+                intent.putExtra("type", work.type.ordinal)
+                editLauncher.launch(intent)
+            }
+        }
     }
 }
 
