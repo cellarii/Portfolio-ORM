@@ -8,13 +8,6 @@
     android:paddingVertical="20dp"
     android:background="@color/background">
 
-    <ImageView
-        android:id="@+id/logo"
-        android:layout_width="45dp"
-        android:layout_height="45dp"
-        android:src="@drawable/icon"
-        android:contentDescription="Логотип"/>
-
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="match_parent"

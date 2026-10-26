@@ -14,8 +14,12 @@ import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlin.collections.addAll
 import kotlin.text.clear
+import android.view.Menu
+import android.view.MenuItem
+import androidx.activity.result.ActivityResultLauncher
 
 class MainActivity : AppCompatActivity() {
+    lateinit var editLauncher: ActivityResultLauncher<Intent>
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -76,7 +80,7 @@ class MainActivity : AppCompatActivity() {
             adapter.notifyDataSetChanged()
         }
 
-        val editLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()){result ->
+        editLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()){result ->
             if (result.resultCode == RESULT_OK){
                 val data = result.data
                 if (data != null){
@@ -117,6 +121,26 @@ class MainActivity : AppCompatActivity() {
                 editLauncher.launch(intent)
             }
         }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.main_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.menuAdd){
+            val intent = Intent(this, EditActivity::class.java)
+            editLauncher.launch(intent)
+            return true
+        }
+
+        if (item.itemId == R.id.menuProfile){
+            val intent = Intent(this, ProfileActivity::class.java)
+            startActivity(intent)
+            return true
+        }
+        return super.onOptionsItemSelected(item)
     }
 }
 

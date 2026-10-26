@@ -2,9 +2,10 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="background">#9fd0e3</color>
-    <color name="button">#C1C8E4</color>
-    <color name="list">#C1C8E4</color>
-    <color name="background_text">#690F85</color>
-    <color name="background_subtext">#8c23ad</color>
+    <color name="background">#ffffff</color>
+    <color name="button">#f0d3e1</color>
+    <color name="list">#f0d3e1</color>
+    <color name="background_text">#ef4699</color>
+    <color name="background_subtext">#ef4699</color>
+    <color name="background_profile">#f0d3e1</color>
 </resources>
