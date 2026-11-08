@@ -8,6 +8,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class EditActivity : AppCompatActivity() {
@@ -41,12 +42,17 @@ class EditActivity : AppCompatActivity() {
         }
 
         btnSave.setOnClickListener {
-            val resultIntent = Intent()
-            resultIntent.putExtra("index", workIndex)
-            resultIntent.putExtra("title", etTitle.text.toString())
-            resultIntent.putExtra("type", spType.selectedItemPosition)
-            setResult(RESULT_OK, resultIntent)
-            finish()
+            val title = etTitle.text
+            if (title.isEmpty()){
+                Toast.makeText(this, "Введите название работы", Toast.LENGTH_SHORT).show()
+            } else {
+                val resultIntent = Intent()
+                resultIntent.putExtra("index", workIndex)
+                resultIntent.putExtra("title", etTitle.text.toString())
+                resultIntent.putExtra("type", spType.selectedItemPosition)
+                setResult(RESULT_OK, resultIntent)
+                finish()
+            }
         }
 
         btnDelete.setOnClickListener {
