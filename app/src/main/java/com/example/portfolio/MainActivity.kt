@@ -153,12 +153,3 @@ fun buildResult(works: List<StudentWork>, selectedTypes: List<WorkType>): List<S
 
     return filtered.map { "${it.title} (${it.type.displayName})" }
 }
-
-class StudentWork(val title: String, val type: WorkType)
-
-enum class WorkType(val displayName:String){
-    PROJECT("Студенческий проект"),
-    COURSEWORK("Курсовая"),
-    DIPLOMA("Диплом"),
-    CERTIFICATE("Сертификат")
-}
