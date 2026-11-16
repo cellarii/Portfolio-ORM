@@ -16,69 +16,66 @@ import kotlin.collections.addAll
 import kotlin.text.clear
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.ArrayAdapter
 import androidx.activity.result.ActivityResultLauncher
+import com.example.portfolio.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
     lateinit var editLauncher: ActivityResultLauncher<Intent>
+    lateinit var binding: ActivityMainBinding
+    val resultList = mutableListOf<String>()
+    val visibleIndex = mutableListOf<Int>()
+    lateinit var adapter: ArrayAdapter<String>
+    val workList = mutableListOf(
+        StudentWork("КР по Базам данных, 3 семестр", WorkType.COURSEWORK),
+        StudentWork("КР по ООП, 4 семестр", WorkType.COURSEWORK),
+        StudentWork("Разработка мобильного приложения", WorkType.PROJECT),
+        StudentWork("Курс по Python", WorkType.CERTIFICATE),
+        StudentWork("Олимпиада по программированию", WorkType.CERTIFICATE)
+    )
+
+    fun reloadList(){
+        val selectedTypes = mutableListOf<WorkType>()
+
+        with(binding){
+            if (cbProject.isChecked) selectedTypes.add(WorkType.PROJECT)
+            if (cbCoursework.isChecked) selectedTypes.add(WorkType.COURSEWORK)
+            if (cbDiploma.isChecked) selectedTypes.add(WorkType.DIPLOMA)
+            if (cbCertificate.isChecked) selectedTypes.add(WorkType.CERTIFICATE)
+        }
+
+        resultList.clear()
+
+        visibleIndex.clear()
+        for ((i, work) in workList.withIndex()){
+            if (work.type in selectedTypes){
+                visibleIndex.add(i)
+            }
+        }
+
+        resultList.addAll(buildResult(workList, selectedTypes))
+        adapter.notifyDataSetChanged()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        val root = findViewById<View>(R.id.main)
-        val left = root.paddingLeft
-        val right = root.paddingRight
-        val top = root.paddingTop
-        val bottom = root.paddingBottom
+        val left = binding.root.paddingLeft
+        val right = binding.root.paddingRight
+        val top = binding.root.paddingTop
+        val bottom = binding.root.paddingBottom
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left + left, systemBars.top + top, systemBars.right + right, systemBars.bottom + bottom)
             insets
         }
 
-        var button = findViewById<Button>(R.id.btnShow)
-        var lvResult = findViewById<ListView>(R.id.lvResult)
-        var cbProject = findViewById<CheckBox>(R.id.cbStudentProject)
-        var cbCoursework = findViewById<CheckBox>(R.id.cbCoursework)
-        var cbDiploma = findViewById<CheckBox>(R.id.cbDiploma)
-        var cbCertificate = findViewById<CheckBox>(R.id.cbCertificate)
-
-        val workList = mutableListOf(
-            StudentWork("КР по Базам данных, 3 семестр", WorkType.COURSEWORK),
-            StudentWork("КР по ООП, 4 семестр", WorkType.COURSEWORK),
-            StudentWork("Разработка мобильного приложения", WorkType.PROJECT),
-            StudentWork("Курс по Python", WorkType.CERTIFICATE),
-            StudentWork("Олимпиада по программированию", WorkType.CERTIFICATE)
-        )
-
-        val resultList = mutableListOf<String>()
-
-        val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, resultList)
-        lvResult.adapter = adapter
-
-        val visibleIndex = mutableListOf<Int>()
-
-        fun reloadList(){
-            val selectedTypes = mutableListOf<WorkType>()
-
-            if (cbProject.isChecked) selectedTypes.add(WorkType.PROJECT)
-            if (cbCoursework.isChecked) selectedTypes.add(WorkType.COURSEWORK)
-            if (cbDiploma.isChecked) selectedTypes.add(WorkType.DIPLOMA)
-            if (cbCertificate.isChecked) selectedTypes.add(WorkType.CERTIFICATE)
-
-            resultList.clear()
-
-            visibleIndex.clear()
-            for ((i, work) in workList.withIndex()){
-                if (work.type in selectedTypes){
-                    visibleIndex.add(i)
-                }
-            }
-
-            resultList.addAll(buildResult(workList, selectedTypes))
-            adapter.notifyDataSetChanged()
-        }
+        adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, resultList)
+        binding.lvResult.adapter = adapter
 
         editLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()){result ->
             if (result.resultCode == RESULT_OK){
@@ -105,11 +102,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        button.setOnClickListener {
+        binding.btnShow.setOnClickListener {
             reloadList()
         }
 
-        lvResult.setOnItemClickListener{parent, view, position, id ->
+        binding.lvResult.setOnItemClickListener{parent, view, position, id ->
             if (visibleIndex.isNotEmpty()){
                 val index = visibleIndex[position]
                 val work = workList[index]

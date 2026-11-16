@@ -7,19 +7,21 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.portfolio.databinding.ActivityProfileBinding
 
 class ProfileActivity : AppCompatActivity() {
+    lateinit var binding: ActivityProfileBinding
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_profile)
+        binding = ActivityProfileBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        val root  = findViewById<View>(R.id.profile)
-        val top = root.paddingTop
-        val bottom = root.paddingBottom
-        val left = root.paddingLeft
-        val right = root.paddingRight
+        val left = binding.root.paddingLeft
+        val right = binding.root.paddingRight
+        val top = binding.root.paddingTop
+        val bottom = binding.root.paddingBottom
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.profile)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left + left, systemBars.top + top, systemBars.right + right, systemBars.bottom + bottom)
             insets
