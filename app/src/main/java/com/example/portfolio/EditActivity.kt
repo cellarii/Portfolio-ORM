@@ -14,7 +14,7 @@ import com.example.portfolio.databinding.ActivityEditBinding
 import com.example.portfolio.databinding.ActivityMainBinding
 
 class EditActivity : AppCompatActivity() {
-    lateinit var binding: ActivityEditBinding
+    private lateinit var binding: ActivityEditBinding
     override fun onCreate(savedInstanceState: Bundle?){
         super.onCreate(savedInstanceState)
         binding = ActivityEditBinding.inflate(layoutInflater)

@@ -6,8 +6,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.portfolio.databinding.WorkItemBinding
 
-class WorkAdapter: RecyclerView.Adapter<WorkAdapter.WorkHolder>() {
-    val plantList = ArrayList<StudentWork>()
+class WorkAdapter(private val workList: List<StudentWork>, val listener: Listener): RecyclerView.Adapter<WorkAdapter.WorkHolder>() {
     // надувает разметку, незаполненные объекты просто хранятся в памяти
     override fun onCreateViewHolder(
         parent: ViewGroup,
@@ -21,23 +20,39 @@ class WorkAdapter: RecyclerView.Adapter<WorkAdapter.WorkHolder>() {
         holder: WorkHolder,
         position: Int
     ) {
-        holder.bind(plantList[position])
+        holder.bind(workList[position], listener)
     }
 
     override fun getItemCount(): Int {
-        return plantList.size
+        return workList.size
     }
 
     class WorkHolder(item: View): RecyclerView.ViewHolder(item) {
         val binding = WorkItemBinding.bind(item)
-        fun bind(work: StudentWork) = with(binding){
+
+        fun bind(work: StudentWork, listener: Listener){
             binding.tvTitle.text = work.title
             binding.tvType.text = work.type.displayName
+
+            itemView.setOnClickListener {
+                val pos = bindingAdapterPosition
+                if (pos != RecyclerView.NO_POSITION) {
+                    listener.onClick(pos)
+                }
+            }
+
+            itemView.setOnLongClickListener {
+                val pos = bindingAdapterPosition
+                if (pos != RecyclerView.NO_POSITION) {
+                    listener.onLongClick(pos, itemView)
+                }
+                true
+            }
         }
     }
 
-    fun addPlant(work: StudentWork){
-        plantList.add(work)
-        notifyDataSetChanged()
+    interface Listener{
+        fun onClick(position: Int)
+        fun onLongClick(position: Int, view: View)
     }
 }

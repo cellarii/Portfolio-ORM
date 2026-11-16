@@ -18,23 +18,27 @@ import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
 import androidx.activity.result.ActivityResultLauncher
+import androidx.recyclerview.widget.GridLayoutManager
 import com.example.portfolio.databinding.ActivityMainBinding
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.RecyclerView
+import android.widget.PopupMenu
 
-class MainActivity : AppCompatActivity() {
-    lateinit var editLauncher: ActivityResultLauncher<Intent>
-    lateinit var binding: ActivityMainBinding
-    val resultList = mutableListOf<String>()
-    val visibleIndex = mutableListOf<Int>()
-    lateinit var adapter: ArrayAdapter<String>
-    val workList = mutableListOf(
+class MainActivity : AppCompatActivity(), WorkAdapter.Listener {
+    private lateinit var editLauncher: ActivityResultLauncher<Intent>
+    private lateinit var binding: ActivityMainBinding
+    private val resultList = mutableListOf<StudentWork>()
+    private val visibleIndex = mutableListOf<Int>()
+    private val adapter = WorkAdapter(resultList, this)
+    private val workList = mutableListOf(
         StudentWork("КР по Базам данных, 3 семестр", WorkType.COURSEWORK),
         StudentWork("КР по ООП, 4 семестр", WorkType.COURSEWORK),
         StudentWork("Разработка мобильного приложения", WorkType.PROJECT),
         StudentWork("Курс по Python", WorkType.CERTIFICATE),
-        StudentWork("Олимпиада по программированию", WorkType.CERTIFICATE)
+        StudentWork("Олимпиада по программированиююююююююююююююююююююююююююю", WorkType.CERTIFICATE)
     )
 
-    fun reloadList(){
+    private fun reloadList(){
         val selectedTypes = mutableListOf<WorkType>()
 
         with(binding){
@@ -55,6 +59,51 @@ class MainActivity : AppCompatActivity() {
 
         resultList.addAll(buildResult(workList, selectedTypes))
         adapter.notifyDataSetChanged()
+
+        val message = when{
+            selectedTypes.isEmpty() -> "Тип работ не выбран"
+            resultList.isEmpty() -> "Работ данного типа пока нет"
+            else -> null
+        }
+
+        if (message == null){
+            binding.rvResult.visibility = View.VISIBLE
+            binding.tvMessage.visibility = View.GONE
+        } else {
+            binding.rvResult.visibility = View.GONE
+            binding.tvMessage.text = message
+            binding.tvMessage.visibility = View.VISIBLE
+        }
+    }
+
+    private fun init(){
+        binding.rvResult.layoutManager = GridLayoutManager(this, 2)
+        binding.rvResult.adapter = adapter
+
+        val swipe = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or
+            ItemTouchHelper.RIGHT) {
+            override fun onMove(
+                p0: RecyclerView,
+                p1: RecyclerView.ViewHolder,
+                p2: RecyclerView.ViewHolder
+            ): Boolean {
+                return false
+            }
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val position = viewHolder.bindingAdapterPosition
+                if (position == RecyclerView.NO_POSITION) return
+                adapter.notifyItemChanged(position)
+                val intent =Intent(this@MainActivity, EditActivity::class.java)
+                editLauncher.launch(intent)
+            }
+        }
+        ItemTouchHelper(swipe).attachToRecyclerView(binding.rvResult)
+    }
+
+    private fun buildResult(works: List<StudentWork>, selectedTypes: List<WorkType>): List<StudentWork>{
+        val filtered = works.filter { it.type in selectedTypes }
+        return filtered
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,8 +123,9 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, resultList)
-        binding.lvResult.adapter = adapter
+        init()
+
+        reloadList()
 
         editLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()){result ->
             if (result.resultCode == RESULT_OK){
@@ -105,19 +155,6 @@ class MainActivity : AppCompatActivity() {
         binding.btnShow.setOnClickListener {
             reloadList()
         }
-
-        binding.lvResult.setOnItemClickListener{parent, view, position, id ->
-            if (visibleIndex.isNotEmpty()){
-                val index = visibleIndex[position]
-                val work = workList[index]
-
-                val intent = Intent(this, EditActivity::class.java)
-                intent.putExtra("index", index)
-                intent.putExtra("title", work.title)
-                intent.putExtra("type", work.type.ordinal)
-                editLauncher.launch(intent)
-            }
-        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -139,14 +176,34 @@ class MainActivity : AppCompatActivity() {
         }
         return super.onOptionsItemSelected(item)
     }
-}
 
-fun buildResult(works: List<StudentWork>, selectedTypes: List<WorkType>): List<String>{
-    if (selectedTypes.isEmpty()) return listOf("Тип работ не выбран")
+    override fun onClick(position: Int) {
+        val realIndex = if (visibleIndex.isNotEmpty()) visibleIndex[position] else position
+        val work = workList[realIndex]
 
-    val filtered = works.filter { it.type in selectedTypes }
+        val intent = Intent(this, EditActivity::class.java)
+        intent.putExtra("index", realIndex)
+        intent.putExtra("title", work.title)
+        intent.putExtra("type", work.type.ordinal)
+        editLauncher.launch(intent)
+    }
 
-    if (filtered.isEmpty()) return listOf("Работ данного типа пока нет")
+    override fun onLongClick(position: Int, view: View) {
+        val realIndex = visibleIndex[position]
 
-    return filtered.map { "${it.title} (${it.type.displayName})" }
+        val popup = PopupMenu(this,view)
+        popup.menuInflater.inflate(R.menu.context_menu, popup.menu)
+
+        popup.setOnMenuItemClickListener(object : PopupMenu.OnMenuItemClickListener{
+            override fun onMenuItemClick(item: MenuItem?): Boolean {
+                if (item?.itemId == R.id.menuDelete){
+                    workList.removeAt(realIndex)
+                    reloadList()
+                    return true
+                }
+                return false
+            }
+        })
+        popup.show()
+    }
 }
