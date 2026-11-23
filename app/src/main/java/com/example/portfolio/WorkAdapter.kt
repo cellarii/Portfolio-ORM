@@ -7,7 +7,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.portfolio.databinding.WorkItemBinding
 
 class WorkAdapter(private val workList: List<StudentWork>, val listener: Listener): RecyclerView.Adapter<WorkAdapter.WorkHolder>() {
-    // надувает разметку, незаполненные объекты просто хранятся в памяти
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
@@ -28,7 +27,7 @@ class WorkAdapter(private val workList: List<StudentWork>, val listener: Listene
     }
 
     class WorkHolder(item: View): RecyclerView.ViewHolder(item) {
-        val binding = WorkItemBinding.bind(item)
+        private val binding = WorkItemBinding.bind(item)
 
         fun bind(work: StudentWork, listener: Listener){
             binding.tvTitle.text = work.title
@@ -36,16 +35,12 @@ class WorkAdapter(private val workList: List<StudentWork>, val listener: Listene
 
             itemView.setOnClickListener {
                 val pos = bindingAdapterPosition
-                if (pos != RecyclerView.NO_POSITION) {
-                    listener.onClick(pos)
-                }
+                listener.onClick(pos)
             }
 
             itemView.setOnLongClickListener {
                 val pos = bindingAdapterPosition
-                if (pos != RecyclerView.NO_POSITION) {
-                    listener.onLongClick(pos, itemView)
-                }
+                listener.onLongClick(pos, itemView)
                 true
             }
         }
