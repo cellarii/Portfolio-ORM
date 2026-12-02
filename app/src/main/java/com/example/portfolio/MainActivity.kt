@@ -31,6 +31,7 @@ class MainActivity : AppCompatActivity(), WorkAdapter.Listener {
         StudentWork("Курс по Python", WorkType.CERTIFICATE),
         StudentWork("Олимпиада по программированиююююююююююююююююююююююююююю", WorkType.CERTIFICATE)
     )
+    private lateinit var storage: AttachmentStorage
 
     private fun reloadList() = with(binding){
         val selectedTypes = mutableListOf<WorkType>()
@@ -100,6 +101,7 @@ class MainActivity : AppCompatActivity(), WorkAdapter.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        storage = AttachmentStorage(this)
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -128,13 +130,34 @@ class MainActivity : AppCompatActivity(), WorkAdapter.Listener {
                     if (isDelete) {
                         workList.removeAt(index)
                     } else {
+                        // что-то новое по файлам
                         val type = WorkType.values()[data.getIntExtra("type", 0)]
                         val title = data.getStringExtra("title") ?: ""
 
+                        val names = data.getStringArrayListExtra("attachments_names")
+                        val types = data.getStringArrayListExtra("attachments_types")
+                        val uris = data.getStringArrayListExtra("attachments_uris")
+
+                        val attachments = mutableListOf<Attachment>()
+
+                        if (names != null && types != null && uris != null) {
+                            for (i in names.indices) {
+                                attachments.add(
+                                    Attachment(
+                                        name = names[i],
+                                        type = AttachmentType.valueOf(types[i]),
+                                        uri = uris[i]
+                                    )
+                                )
+                            }
+                        }
+
+                        val work = StudentWork(title, type, attachments)
+
                         if (index == -1) {
-                            workList.add(StudentWork(title, type))
+                            workList.add(work)
                         } else {
-                            workList[index] = StudentWork(title, type)
+                            workList[index] = work
                         }
                     }
 
@@ -176,6 +199,11 @@ class MainActivity : AppCompatActivity(), WorkAdapter.Listener {
         intent.putExtra("index", realIndex)
         intent.putExtra("title", work.title)
         intent.putExtra("type", work.type.ordinal)
+
+        intent.putStringArrayListExtra("attachments_names", ArrayList(work.attachments.map { it.name }))
+        intent.putStringArrayListExtra("attachments_types", ArrayList(work.attachments.map { it.type.name }))
+        intent.putStringArrayListExtra("attachments_uris", ArrayList(work.attachments.map { it.uri }))
+
         editLauncher.launch(intent)
     }
 
@@ -188,6 +216,9 @@ class MainActivity : AppCompatActivity(), WorkAdapter.Listener {
         popup.setOnMenuItemClickListener(object : PopupMenu.OnMenuItemClickListener{
             override fun onMenuItemClick(item: MenuItem): Boolean {
                 if (item.itemId == R.id.menuDelete){
+                    for (attachment in workList[realIndex].attachments){
+                        storage.delete(attachment)
+                    }
                     workList.removeAt(realIndex)
                     reloadList()
                     return true

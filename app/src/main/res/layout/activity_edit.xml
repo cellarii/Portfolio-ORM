@@ -23,7 +23,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:hint="Название работы"
-        android:inputType="text"/>
+        android:inputType="text"
+        android:minHeight="48dp" />
 
     <TextView
         android:layout_width="match_parent"
@@ -36,7 +37,43 @@
         android:id="@+id/spType"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"/>
+        android:layout_marginTop="10dp"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:id="@+id/tvFilesTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Материалы работы"
+        android:textSize="16sp"
+        android:textColor="@color/background_text"/>
+
+    <Button
+        android:id="@+id/btnUploadFile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Загрузить файл (txt, xls, pdf)"
+        android:backgroundTint="@color/button"
+        android:textColor="@color/background_text"/>
+
+    <TextView
+        android:id="@+id/tvFiles"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:padding="12dp"
+        android:text="Файлы не загружены"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:textColor="@color/background_subtext"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvFiles"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
     <Button
         android:id="@+id/btnSave"
